@@ -1,18 +1,75 @@
 {
-  "events_count": 6,
+  "events_count": 12,
   "issues": {
     "13": {
-      "active_claim": null,
-      "claim_attempts": [],
+      "active_claim": {
+        "actor_id": 129975483,
+        "actor_login": "RodimusGPT",
+        "comment_id": 8170586107,
+        "created_at": "2026-12-29T01:34:10Z",
+        "issue_body_hash": "0a149f39955860abe7cca6913aad63026d315f1d05dbea6065a0bad6b553df65",
+        "tag": "race-5"
+      },
+      "claim_attempts": [
+        {
+          "actor_login": "RodimusGPT",
+          "comment_id": 8170586107,
+          "created_at": "2026-12-29T01:34:10Z",
+          "outcome": "accepted",
+          "reason": "WINNER",
+          "tag": "race-5"
+        },
+        {
+          "actor_login": "RodimusGPT",
+          "comment_id": 8170586110,
+          "created_at": "2026-12-29T01:34:10Z",
+          "outcome": "refused",
+          "reason": "ALREADY_CLAIMED",
+          "tag": "race-2"
+        },
+        {
+          "actor_login": "RodimusGPT",
+          "comment_id": 8170586117,
+          "created_at": "2026-12-29T01:34:10Z",
+          "outcome": "refused",
+          "reason": "ALREADY_CLAIMED",
+          "tag": "race-1"
+        },
+        {
+          "actor_login": "RodimusGPT",
+          "comment_id": 8170586142,
+          "created_at": "2026-12-29T01:34:10Z",
+          "outcome": "refused",
+          "reason": "ALREADY_CLAIMED",
+          "tag": "race-3"
+        },
+        {
+          "actor_login": "RodimusGPT",
+          "comment_id": 8170586200,
+          "created_at": "2026-12-29T01:34:10Z",
+          "outcome": "refused",
+          "reason": "ALREADY_CLAIMED",
+          "tag": "race-4"
+        }
+      ],
       "github_issue_id": 7347383362,
       "issue_number": 13,
       "ready_body_hash": "0a149f39955860abe7cca6913aad63026d315f1d05dbea6065a0bad6b553df65",
       "ready_comment_id": 8170573065,
-      "status": "ready"
+      "status": "claimed"
     },
     "14": {
       "active_claim": null,
-      "claim_attempts": [],
+      "claim_attempts": [
+        {
+          "actor_login": "RodimusGPT",
+          "comment_id": 8170586775,
+          "created_at": "2026-12-29T01:34:12Z",
+          "outcome": "refused",
+          "reason": "ISSUE_BODY_MUTATED",
+          "tag": "post-silent-edit"
+        }
+      ],
       "github_issue_id": 7347383530,
       "issue_number": 14,
       "ready_body_hash": "17f880a3d7e149cfe1962f3fc2f717704fb5bfe08238120fab84868272f9f2a4",
@@ -70,7 +127,7 @@
       "status": "claimed"
     }
   },
-  "last_reconciled_at": "2026-12-29T01:34:02Z",
+  "last_reconciled_at": "2026-12-29T01:34:22Z",
   "schema_version": 1,
   "seen_comment_ids": [
     8170262492,
@@ -78,7 +135,13 @@
     8170289727,
     8170289976,
     8170573065,
-    8170573325
+    8170573325,
+    8170586107,
+    8170586110,
+    8170586117,
+    8170586142,
+    8170586200,
+    8170586775
   ],
   "stewards": [
     "RodimusGPT"
