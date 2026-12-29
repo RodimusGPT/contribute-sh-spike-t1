@@ -1,0 +1,36 @@
+name: Scope Gate
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+jobs:
+  scope:
+    name: scope
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted main only (never PR code)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: repo
+
+      - name: Checkout ledger branch (read-only)
+        uses: actions/checkout@v4
+        with:
+          ref: ledger
+          path: _ledger
+
+      - name: Enforce PR scope, path isolation, ledger claims, and sanitizer
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 repo/harness/verify_checks.py scope \
+            --repo "${{ github.repository }}" \
+            --pr-number "${{ github.event.pull_request.number }}" \
+            --ledger-json _ledger/ledger.json

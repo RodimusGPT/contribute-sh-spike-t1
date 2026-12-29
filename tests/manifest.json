@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "T-SMOKE",
+      "clause": "C-00",
+      "pkg": "./tests",
+      "test": "TestSmoke_Add",
+      "status": "active"
+    }
+  ]
+}

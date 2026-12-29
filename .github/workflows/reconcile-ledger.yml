@@ -1,0 +1,53 @@
+name: Reconcile Ledger
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch: {}
+
+concurrency:
+  group: ledger-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  reconcile:
+    name: reconcile-ledger
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout trusted main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: repo
+
+      - name: Checkout ledger branch
+        uses: actions/checkout@v4
+        with:
+          ref: ledger
+          path: _ledger
+
+      - name: Drain issue comments since cursor ordered by (created_at, id)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 repo/harness/reconcile_ledger.py \
+            --repo "${{ github.repository }}" \
+            --ledger-dir _ledger \
+            --run-id "${{ github.run_id }}"
+
+      - name: Commit and push updated ledger branch
+        working-directory: _ledger
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ledger.ndjson ledger.json
+          if git diff --cached --quiet; then
+            echo "No ledger changes to commit."
+            exit 0
+          fi
+          git commit -m "ledger: reconcile run ${{ github.run_id }}"
+          git push origin HEAD:ledger

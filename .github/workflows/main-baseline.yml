@@ -1,0 +1,72 @@
+name: Main Baseline
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  main-baseline:
+    name: main-baseline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: repo
+
+      - name: Checkout ledger branch
+        uses: actions/checkout@v4
+        with:
+          ref: ledger
+          path: _ledger
+
+      - name: Setup Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      - name: Restore/Save baseline cache keyed by main SHA
+        id: baseline-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/baseline-cache
+          key: baseline-${{ github.sha }}
+
+      - name: Run main manifest and record baseline
+        working-directory: repo
+        run: |
+          mkdir -p /tmp/baseline-cache
+          python3 harness/run_manifest.py \
+            --manifest tests/manifest.json \
+            --output /tmp/baseline-cache/baseline.json \
+            --commit "${{ github.sha }}" \
+            --source main
+
+      - name: Persist baseline to ledger branch (with rebase retry, no cancel-in-progress)
+        working-directory: _ledger
+        run: |
+          mkdir -p baselines
+          cp /tmp/baseline-cache/baseline.json "baselines/${{ github.sha }}.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "baselines/${{ github.sha }}.json"
+          if git diff --cached --quiet; then
+            echo "Baseline already recorded for ${{ github.sha }}"
+            exit 0
+          fi
+          git commit -m "baseline: record main ${{ github.sha }}"
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:ledger; then
+              echo "Pushed baseline for ${{ github.sha }} on attempt $attempt"
+              exit 0
+            fi
+            echo "Push conflict on attempt $attempt; rebasing..."
+            git pull --rebase origin ledger
+          done
+          echo "Failed to push baseline after 5 attempts"
+          exit 1

@@ -1,0 +1,203 @@
+name: PR Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+jobs:
+  baseline:
+    name: baseline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout base_sha only (zero PR code)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base_repo
+
+      - name: Checkout ledger branch (read-only)
+        uses: actions/checkout@v4
+        with:
+          ref: ledger
+          path: _ledger
+
+      - name: Restore SHA-keyed main baseline cache
+        id: restore-baseline
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/baseline-cache
+          key: baseline-${{ github.event.pull_request.base.sha }}
+
+      - name: Setup Go 1.24 (only needed on cache+ledger miss)
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      - name: Resolve trusted baseline and main-pinned harness
+        run: |
+          mkdir -p /tmp/trusted_baseline
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          if [ "${{ steps.restore-baseline.outputs.cache-hit }}" = "true" ] && [ -f /tmp/baseline-cache/baseline.json ]; then
+            echo "BASELINE_CACHE_HIT=true (key=baseline-${BASE_SHA})"
+            cp /tmp/baseline-cache/baseline.json /tmp/trusted_baseline/baseline.json
+          elif [ -f "_ledger/baselines/${BASE_SHA}.json" ]; then
+            echo "BASELINE_CACHE_HIT=false BASELINE_LEDGER_HIT=true (path=_ledger/baselines/${BASE_SHA}.json)"
+            cp "_ledger/baselines/${BASE_SHA}.json" /tmp/trusted_baseline/baseline.json
+          else
+            echo "BASELINE_CACHE_HIT=false BASELINE_LEDGER_HIT=false (computing cleanly on base_sha)"
+            (cd base_repo && python3 harness/run_manifest.py \
+              --manifest tests/manifest.json \
+              --output /tmp/trusted_baseline/baseline.json \
+              --commit "${BASE_SHA}" \
+              --source base_sha-fallback)
+          fi
+          cp base_repo/tests/manifest.json /tmp/trusted_baseline/main-manifest.json
+          cp base_repo/harness/run_manifest.py /tmp/trusted_baseline/run_manifest.py
+          cp base_repo/harness/verify_checks.py /tmp/trusted_baseline/verify_checks.py
+
+      - name: Parse PR metadata and compute corrected Reverts delta (data-only)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          python3 /tmp/trusted_baseline/verify_checks.py parse-meta \
+            --repo "${{ github.repository }}" \
+            --base-sha "${{ github.event.pull_request.base.sha }}" \
+            --cache-hit "${{ steps.restore-baseline.outputs.cache-hit }}" \
+            --ledger-baselines-dir _ledger/baselines \
+            --current-baseline /tmp/trusted_baseline/baseline.json \
+            --output /tmp/trusted_baseline/pr_meta.json
+
+      - name: Upload trusted baseline artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: trusted-baseline
+          path: /tmp/trusted_baseline
+
+  build:
+    name: build
+    needs: [baseline]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+
+      - name: Setup Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      - name: Offline build of production code and tests
+        env:
+          GOPROXY: "off"
+        run: |
+          go build ./...
+          go test -c -o /tmp/tests.bin ./tests
+
+  issue-tests:
+    name: issue-tests
+    needs: [baseline]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+
+      - name: Download trusted baseline and main-pinned manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: trusted-baseline
+          path: /tmp/trusted_baseline
+
+      - name: Setup Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      - name: Run non-skipping issue-tests check across all 4 PR kinds
+        run: |
+          python3 /tmp/trusted_baseline/run_manifest.py \
+            --manifest /tmp/trusted_baseline/main-manifest.json \
+            --output /tmp/pr-results.json \
+            --commit "${{ github.event.pull_request.head.sha }}" \
+            --source main-pinned
+          if [ -f tests/manifest.json ]; then
+            python3 /tmp/trusted_baseline/run_manifest.py \
+              --manifest tests/manifest.json \
+              --output /tmp/pr-manifest-results.json \
+              --commit "${{ github.event.pull_request.head.sha }}" \
+              --source pr-manifest-report
+          fi
+          python3 /tmp/trusted_baseline/verify_checks.py issue-tests \
+            --meta /tmp/trusted_baseline/pr_meta.json \
+            --main-manifest /tmp/trusted_baseline/main-manifest.json \
+            --pr-results /tmp/pr-results.json \
+            --pr-manifest-results /tmp/pr-manifest-results.json
+
+  no-regressions:
+    name: no-regressions
+    needs: [baseline]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+
+      - name: Download trusted baseline and main-pinned manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: trusted-baseline
+          path: /tmp/trusted_baseline
+
+      - name: Setup Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      - name: Run main-pinned manifest and enforce monotonic non-regressions
+        run: |
+          python3 /tmp/trusted_baseline/run_manifest.py \
+            --manifest /tmp/trusted_baseline/main-manifest.json \
+            --output /tmp/pr-results.json \
+            --commit "${{ github.event.pull_request.head.sha }}" \
+            --source main-pinned
+          python3 /tmp/trusted_baseline/verify_checks.py no-regressions \
+            --meta /tmp/trusted_baseline/pr_meta.json \
+            --main-manifest /tmp/trusted_baseline/main-manifest.json \
+            --baseline /tmp/trusted_baseline/baseline.json \
+            --pr-results /tmp/pr-results.json
+
+  size-and-format:
+    name: size-and-format
+    needs: [baseline]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR with full history for diff LOC
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download trusted baseline metadata
+        uses: actions/download-artifact@v4
+        with:
+          name: trusted-baseline
+          path: /tmp/trusted_baseline
+
+      - name: Setup Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache: false
+
+      - name: Check gofmt, go vet, banned harness hooks, and LOC caps
+        run: |
+          python3 /tmp/trusted_baseline/verify_checks.py size-and-format \
+            --meta /tmp/trusted_baseline/pr_meta.json \
+            --base-sha "${{ github.event.pull_request.base.sha }}"
