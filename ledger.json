@@ -1,6 +1,24 @@
 {
-  "events_count": 4,
+  "events_count": 6,
   "issues": {
+    "13": {
+      "active_claim": null,
+      "claim_attempts": [],
+      "github_issue_id": 7347383362,
+      "issue_number": 13,
+      "ready_body_hash": "0a149f39955860abe7cca6913aad63026d315f1d05dbea6065a0bad6b553df65",
+      "ready_comment_id": 8170573065,
+      "status": "ready"
+    },
+    "14": {
+      "active_claim": null,
+      "claim_attempts": [],
+      "github_issue_id": 7347383530,
+      "issue_number": 14,
+      "ready_body_hash": "17f880a3d7e149cfe1962f3fc2f717704fb5bfe08238120fab84868272f9f2a4",
+      "ready_comment_id": 8170573325,
+      "status": "ready"
+    },
     "2": {
       "active_claim": {
         "actor_id": 129975483,
@@ -52,13 +70,15 @@
       "status": "claimed"
     }
   },
-  "last_reconciled_at": "2026-12-29T01:20:39Z",
+  "last_reconciled_at": "2026-12-29T01:33:44Z",
   "schema_version": 1,
   "seen_comment_ids": [
     8170262492,
     8170262727,
     8170289727,
-    8170289976
+    8170289976,
+    8170573065,
+    8170573325
   ],
   "stewards": [
     "RodimusGPT"
