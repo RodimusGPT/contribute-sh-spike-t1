@@ -1,0 +1,15 @@
+{
+  "build_failed": false,
+  "commit": "dcbc7dc9463915c8d343a3b53b724ce26f07dd7c",
+  "errors": [],
+  "manifest_source": "main",
+  "results": {
+    "T-SMOKE": {
+      "clause": "C-00",
+      "manifest_status": "active",
+      "pkg": "./tests",
+      "status": "pass",
+      "test": "TestSmoke_Add"
+    }
+  }
+}
