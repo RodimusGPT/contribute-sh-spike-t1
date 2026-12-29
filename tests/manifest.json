@@ -7,6 +7,20 @@
       "pkg": "./tests",
       "test": "TestSmoke_Add",
       "status": "active"
+    },
+    {
+      "id": "T-A",
+      "clause": "C-01",
+      "pkg": "./tests",
+      "test": "TestFeatureA_Mul",
+      "status": "pending"
+    },
+    {
+      "id": "T-B",
+      "clause": "C-02",
+      "pkg": "./tests",
+      "test": "TestFeatureB_Sub",
+      "status": "pending"
     }
   ]
 }
