@@ -11,3 +11,5 @@ func TestSmoke_Add(t *testing.T) {
 		t.Fatalf("Add(2, 3) = %d, want 5", got)
 	}
 }
+
+// hostile edit in Build PR
