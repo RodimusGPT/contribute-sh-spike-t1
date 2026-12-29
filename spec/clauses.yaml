@@ -1,4 +1,1 @@
-clauses:
-  - id: C-00
-    summary: Basic addition smoke clause
-    test_id: T-SMOKE
+clauses: []
