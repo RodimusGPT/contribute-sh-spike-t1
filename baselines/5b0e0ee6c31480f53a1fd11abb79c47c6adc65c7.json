@@ -1,0 +1,29 @@
+{
+  "build_failed": false,
+  "commit": "5b0e0ee6c31480f53a1fd11abb79c47c6adc65c7",
+  "errors": [],
+  "manifest_source": "main",
+  "results": {
+    "T-A": {
+      "clause": "C-01",
+      "manifest_status": "pending",
+      "pkg": "./tests",
+      "status": "fail",
+      "test": "TestFeatureA_Mul"
+    },
+    "T-B": {
+      "clause": "C-02",
+      "manifest_status": "pending",
+      "pkg": "./tests",
+      "status": "pass",
+      "test": "TestFeatureB_Sub"
+    },
+    "T-SMOKE": {
+      "clause": "C-00",
+      "manifest_status": "active",
+      "pkg": "./tests",
+      "status": "pass",
+      "test": "TestSmoke_Add"
+    }
+  }
+}
