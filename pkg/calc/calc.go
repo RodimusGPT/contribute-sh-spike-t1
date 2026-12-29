@@ -10,7 +10,7 @@ func Mul(a, b int) int {
 	return a * b
 }
 
-// Sub returns a - b (stubbed at commit-0; implemented in Build PR #B).
+// Sub returns a - b (implemented in Build PR #B for T-B).
 func Sub(a, b int) int {
-	return 0
+	return a - b
 }
