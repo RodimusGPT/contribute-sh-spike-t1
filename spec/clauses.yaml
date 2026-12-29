@@ -2,3 +2,9 @@ clauses:
   - id: C-00
     summary: Basic addition smoke clause
     test_id: T-SMOKE
+  - id: C-01
+    summary: Multiplication returns a * b
+    test_id: T-A
+  - id: C-02
+    summary: Subtraction returns a - b
+    test_id: T-B
