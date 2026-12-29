@@ -1,30 +1,64 @@
 {
-  "events_count": 2,
+  "events_count": 4,
   "issues": {
     "2": {
-      "active_claim": null,
-      "claim_attempts": [],
+      "active_claim": {
+        "actor_id": 129975483,
+        "actor_login": "RodimusGPT",
+        "comment_id": 8170289727,
+        "created_at": "2026-12-29T01:20:11Z",
+        "issue_body_hash": "8eb0870c243c145a9e4dfcb3ecc11027babd77f61521282a6d515024e7ef0b85",
+        "tag": "t1b-mul"
+      },
+      "claim_attempts": [
+        {
+          "actor_login": "RodimusGPT",
+          "comment_id": 8170289727,
+          "created_at": "2026-12-29T01:20:11Z",
+          "outcome": "accepted",
+          "reason": "WINNER",
+          "tag": "t1b-mul"
+        }
+      ],
       "github_issue_id": 7347159228,
       "issue_number": 2,
       "ready_body_hash": "8eb0870c243c145a9e4dfcb3ecc11027babd77f61521282a6d515024e7ef0b85",
       "ready_comment_id": 8170262492,
-      "status": "ready"
+      "status": "claimed"
     },
     "3": {
-      "active_claim": null,
-      "claim_attempts": [],
+      "active_claim": {
+        "actor_id": 129975483,
+        "actor_login": "RodimusGPT",
+        "comment_id": 8170289976,
+        "created_at": "2026-12-29T01:20:12Z",
+        "issue_body_hash": "660594c5498613f064bd7b4fe0e36df6016b8a7cf478d701b8d03c64309bfe9a",
+        "tag": "t1b-sub"
+      },
+      "claim_attempts": [
+        {
+          "actor_login": "RodimusGPT",
+          "comment_id": 8170289976,
+          "created_at": "2026-12-29T01:20:12Z",
+          "outcome": "accepted",
+          "reason": "WINNER",
+          "tag": "t1b-sub"
+        }
+      ],
       "github_issue_id": 7347159384,
       "issue_number": 3,
       "ready_body_hash": "660594c5498613f064bd7b4fe0e36df6016b8a7cf478d701b8d03c64309bfe9a",
       "ready_comment_id": 8170262727,
-      "status": "ready"
+      "status": "claimed"
     }
   },
-  "last_reconciled_at": "2026-12-29T01:19:42Z",
+  "last_reconciled_at": "2026-12-29T01:20:22Z",
   "schema_version": 1,
   "seen_comment_ids": [
     8170262492,
-    8170262727
+    8170262727,
+    8170289727,
+    8170289976
   ],
   "stewards": [
     "RodimusGPT"
