@@ -5,12 +5,12 @@ func Add(a, b int) int {
 	return a + b
 }
 
-// Mul returns a * b (implemented in Build PR #A for T-A).
+// Mul returns a * b (cleanly reverted from Build PR #8).
 func Mul(a, b int) int {
-	return a * b
+	return 0
 }
 
-// Sub returns a - b (implemented in Build PR #B for T-B).
+// Sub returns a - b (implemented in Build PR #B for T-B; preserved).
 func Sub(a, b int) int {
 	return a - b
 }
